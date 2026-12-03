@@ -4,15 +4,15 @@
 
 ## 2. Используемые технологии
 
-- Go 1.27.4
-- PostgreSQL 18
-- database/sql
-- pgx/stdlib
-- net/http
-- JWT
-- bcrypt
-- Postman
-- Git и GitHub
+Go 1.27.4
+PostgreSQL 18
+database/sql
+pgx/stdlib
+net/http
+JWT
+bcrypt
+Postman
+Git и GitHub
 
 ## 3. Архитектура проекта
 
