@@ -7,16 +7,7 @@ import (
 	"strconv"
 
 	"library-management-api/internal/response"
-	"library-management-api/internal/services"
 )
-
-type Handler struct {
-	Service *services.Service
-}
-
-func NewHandler(service *services.Service) *Handler {
-	return &Handler{Service: service}
-}
 
 func ReadJSON(w http.ResponseWriter, r *http.Request, data any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 1024*1024)

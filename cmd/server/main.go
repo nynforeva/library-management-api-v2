@@ -1,28 +1,66 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
+	"library-management-api/internal/database"
+	"library-management-api/internal/repository"
 	"library-management-api/internal/router"
 	"library-management-api/internal/services"
-	"library-management-api/internal/storage"
 )
 
 func main() {
-	store := storage.NewMemory()
-	service := services.NewService(store)
-	handler := router.NewRouter(service)
+	ctx := context.Background()
 
-	server := &http.Server{
-		Addr:              ":8080",
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
+	db, err := database.Open(ctx)
+
+	if err != nil {
+		log.Fatal("Failed to connect to PostgreSQL")
 	}
 
-	log.Println("Library Management API started")
-	log.Println("Server: http://localhost:8080")
+	defer db.Close()
+
+	repo := repository.New(db)
+
+	service := services.NewPostgresService(repo)
+
+	auth, err := services.NewAuthService(
+		repo,
+		os.Getenv("JWT_SECRET"),
+	)
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	handler := router.NewPostgresRouter(
+		service,
+		auth,
+		db,
+	)
+
+	port := os.Getenv("PORT")
+
+	if port == "" {
+		port = "8080"
+	}
+
+	server := &http.Server{
+		Addr:              ":" + port,
+		Handler:           handler,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Println("PostgreSQL connected successfully")
+	log.Println("Library Management API v2 started")
+	log.Println("Server: http://localhost:" + port)
 
 	log.Fatal(server.ListenAndServe())
 }
